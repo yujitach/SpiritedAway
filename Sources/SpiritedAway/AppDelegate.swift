@@ -27,7 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         statusItem.button?.image = ghostImage
         // When paused, the ghost is drawn dimmed.
         statusItem.button?.appearsDisabled = !settings.enabled
-        statusItem.button?.toolTip = settings.enabled ? "Spirited Away" : "Spirited Away (paused)"
+        statusItem.button?.toolTip = settings.enabled ? "Spirited Away" : String(localized: "Spirited Away (paused)")
     }
 
     // MARK: - Menu
@@ -36,16 +36,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.removeAllItems()
 
         let status = settings.enabled
-            ? "Hiding apps idle for \(Self.describe(settings.timeout))"
-            : "Paused"
+            ? String(localized: "Hiding apps idle for \(Self.describe(settings.timeout))")
+            : String(localized: "Paused")
         menu.addItem(withTitle: status, action: nil, keyEquivalent: "").isEnabled = false
 
-        let toggle = item(settings.enabled ? "Pause" : "Resume", #selector(toggleEnabled))
+        let toggle = item(settings.enabled ? String(localized: "Pause") : String(localized: "Resume"), #selector(toggleEnabled))
         menu.addItem(toggle)
         menu.addItem(.separator())
 
         // Hide After ▸
-        let timeoutItem = NSMenuItem(title: "Hide After", action: nil, keyEquivalent: "")
+        let timeoutItem = NSMenuItem(title: String(localized: "Hide After"), action: nil, keyEquivalent: "")
         let timeoutMenu = NSMenu()
         var matchedPreset = false
         for seconds in presets {
@@ -55,7 +55,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             timeoutMenu.addItem(it)
         }
         timeoutMenu.addItem(.separator())
-        let custom = item(matchedPreset ? "Custom…" : "Custom (\(Self.describe(settings.timeout)))…",
+        let custom = item(matchedPreset ? String(localized: "Custom…")
+                                        : String(localized: "Custom (\(Self.describe(settings.timeout)))…"),
                           #selector(chooseCustomTimeout))
         if !matchedPreset { custom.state = .on }
         timeoutMenu.addItem(custom)
@@ -63,34 +64,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(timeoutItem)
 
         // Never Hide ▸
-        let excludeItem = NSMenuItem(title: "Never Hide", action: nil, keyEquivalent: "")
+        let excludeItem = NSMenuItem(title: String(localized: "Never Hide"), action: nil, keyEquivalent: "")
         excludeItem.submenu = neverHide.makeMenu()
         menu.addItem(excludeItem)
 
         // Duplicate Finder Windows ▸
-        let finderItem = NSMenuItem(title: "Duplicate Finder Windows", action: nil, keyEquivalent: "")
+        let finderItem = NSMenuItem(title: String(localized: "Duplicate Finder Windows"), action: nil, keyEquivalent: "")
         finderItem.submenu = buildFinderMenu()
         menu.addItem(finderItem)
 
         menu.addItem(.separator())
-        menu.addItem(item("Hide Inactive Apps Now", #selector(hideNow), key: "h"))
+        menu.addItem(item(String(localized: "Hide Inactive Apps Now"), #selector(hideNow), key: "h"))
         menu.addItem(.separator())
 
-        let login = item("Launch at Login", #selector(toggleLaunchAtLogin))
+        let login = item(String(localized: "Launch at Login"), #selector(toggleLaunchAtLogin))
         login.state = SMAppService.mainApp.status == .enabled ? .on : .off
         menu.addItem(login)
-        menu.addItem(item("About Spirited Away", #selector(showAbout)))
-        menu.addItem(item("Quit Spirited Away", #selector(quit), key: "q"))
+        menu.addItem(item(String(localized: "About Spirited Away"), #selector(showAbout)))
+        menu.addItem(item(String(localized: "Quit Spirited Away"), #selector(quit), key: "q"))
     }
 
     private func buildFinderMenu() -> NSMenu {
         let menu = NSMenu()
-        let toggle = item("Close Unused Duplicates", #selector(toggleFinderCloser))
+        let toggle = item(String(localized: "Close Unused Duplicates"), #selector(toggleFinderCloser))
         toggle.state = settings.closeDuplicateFinderWindows ? .on : .off
         menu.addItem(toggle)
 
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Close After Unused For", action: nil, keyEquivalent: "").isEnabled = false
+        menu.addItem(withTitle: String(localized: "Close After Unused For"), action: nil, keyEquivalent: "").isEnabled = false
         for seconds in finderPresets {
             let it = item(Self.describe(seconds), #selector(chooseFinderTimeout(_:)))
             it.representedObject = seconds
@@ -100,13 +101,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
 
         menu.addItem(.separator())
-        menu.addItem(item("Close Duplicates Now", #selector(closeFinderDuplicatesNow)))
+        menu.addItem(item(String(localized: "Close Duplicates Now"), #selector(closeFinderDuplicatesNow)))
 
         if finderCloser.access == .denied {
             menu.addItem(.separator())
-            menu.addItem(withTitle: "Spirited Away isn't allowed to control Finder.",
+            menu.addItem(withTitle: String(localized: "Spirited Away isn't allowed to control Finder."),
                          action: nil, keyEquivalent: "").isEnabled = false
-            menu.addItem(item("Open Automation Settings…", #selector(openAutomationSettings)))
+            menu.addItem(item(String(localized: "Open Automation Settings…"), #selector(openAutomationSettings)))
         }
         return menu
     }
@@ -132,13 +133,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func chooseCustomTimeout() {
         let alert = NSAlert()
-        alert.messageText = "Hide apps after how many minutes?"
-        alert.informativeText = "Apps left in the background longer than this are hidden."
+        alert.messageText = String(localized: "Hide apps after how many minutes?")
+        alert.informativeText = String(localized: "Apps left in the background longer than this are hidden.")
         let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 120, height: 24))
         field.stringValue = String(format: "%g", settings.timeout / 60)
         alert.accessoryView = field
-        alert.addButton(withTitle: "OK")
-        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: String(localized: "OK"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
         alert.window.initialFirstResponder = field
         NSApp.activate(ignoringOtherApps: true)
         guard alert.runModal() == .alertFirstButtonReturn else { return }
@@ -188,7 +189,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
         } catch {
             let alert = NSAlert(error: error)
-            alert.informativeText = "Could not change the login item: \(error.localizedDescription)\n\nMake sure Spirited Away is in your Applications folder."
+            alert.informativeText = String(localized: "Could not change the login item: \(error.localizedDescription)\n\nMake sure Spirited Away is in your Applications folder.")
             NSApp.activate(ignoringOtherApps: true)
             alert.runModal()
         }
@@ -197,7 +198,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func showAbout() {
         NSApp.activate(ignoringOtherApps: true)
         NSApp.orderFrontStandardAboutPanel(options: [
-            .credits: NSAttributedString(string: "Hides applications you haven't used for a while."),
+            .credits: NSAttributedString(string: String(localized: "Hides applications you haven't used for a while.")),
         ])
     }
 
@@ -210,8 +211,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     static func describe(_ seconds: TimeInterval) -> String {
         let formatter = DateComponentsFormatter()
         formatter.unitsStyle = .full
+        // Spell durations in the language the menus are shown in.
+        var calendar = Calendar.current
+        calendar.locale = Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")
+        formatter.calendar = calendar
         formatter.allowedUnits = seconds >= 3600 ? [.hour, .minute] : (seconds >= 60 ? [.minute, .second] : [.second])
-        return formatter.string(from: seconds) ?? "\(Int(seconds)) seconds"
+        return formatter.string(from: seconds) ?? String(localized: "\(Int(seconds)) seconds")
     }
 
     static func countdown(_ seconds: TimeInterval) -> String {

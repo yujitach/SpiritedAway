@@ -25,6 +25,15 @@ around 2009, as a modern Swift app.
 - **Launch at Login**, which uses `SMAppService`. The app has to be in
   `/Applications` for this to work.
 
+## Localization
+
+The app is in English and Japanese. Strings live in two String Catalogs:
+`Sources/SpiritedAway/Localizable.xcstrings` for the UI, and `InfoPlist.xcstrings`
+for the permission prompt text. Edit them in Xcode's catalog editor. New
+`String(localized:)` strings are added to the catalog automatically when you
+build. To try Japanese without changing the system language, set *Edit
+Scheme ▸ Run ▸ Options ▸ App Language* to Japanese.
+
 ## Building
 
 Requires Xcode 16 or later. The app runs on macOS 13+.

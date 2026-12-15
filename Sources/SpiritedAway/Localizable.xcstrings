@@ -1,0 +1,299 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%lld seconds": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld秒"
+          }
+        }
+      }
+    },
+    "About Spirited Away": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spirited Away について"
+          }
+        }
+      }
+    },
+    "Add Application…": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリケーションを追加…"
+          }
+        }
+      }
+    },
+    "Apps left in the background longer than this are hidden.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これより長くバックグラウンドにあるアプリケーションは隠されます。"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャンセル"
+          }
+        }
+      }
+    },
+    "Choose applications that should never be hidden": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隠さないアプリケーションを選択"
+          }
+        }
+      }
+    },
+    "Close After Unused For": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じるまでの未使用時間"
+          }
+        }
+      }
+    },
+    "Close Duplicates Now": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重複ウインドウを今すぐ閉じる"
+          }
+        }
+      }
+    },
+    "Close Unused Duplicates": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使っていない重複ウインドウを閉じる"
+          }
+        }
+      }
+    },
+    "Could not change the login item: %@\n\nMake sure Spirited Away is in your Applications folder.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ログイン項目を変更できませんでした: %@\n\nSpirited Away が「アプリケーション」フォルダにあることを確認してください。"
+          }
+        }
+      }
+    },
+    "Custom (%@)…": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カスタム（%@）…"
+          }
+        }
+      },
+      "comment": "%@ is the current custom duration."
+    },
+    "Custom…": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カスタム…"
+          }
+        }
+      }
+    },
+    "Duplicate Finder Windows": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重複した Finder ウインドウ"
+          }
+        }
+      }
+    },
+    "Hide After": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隠すまでの時間"
+          }
+        }
+      }
+    },
+    "Hide apps after how many minutes?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "何分使わなかったら隠しますか？"
+          }
+        }
+      }
+    },
+    "Hide Inactive Apps Now": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使っていないアプリケーションを今すぐ隠す"
+          }
+        }
+      }
+    },
+    "Hides applications you haven't used for a while.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "しばらく使っていないアプリケーションを隠します。"
+          }
+        }
+      }
+    },
+    "hides in %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あと %@ で隠す"
+          }
+        }
+      },
+      "comment": "Right-aligned in the Never Hide submenu; %@ is a countdown such as 9:42."
+    },
+    "Hiding apps idle for %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@使っていないアプリケーションを隠します"
+          }
+        }
+      },
+      "comment": "Status line at the top of the menu; %@ is a duration such as “10 minutes”."
+    },
+    "Launch at Login": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ログイン時に起動"
+          }
+        }
+      }
+    },
+    "Never Hide": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隠さないアプリケーション"
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "Open Automation Settings…": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オートメーション設定を開く…"
+          }
+        }
+      }
+    },
+    "Pause": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一時停止"
+          }
+        }
+      }
+    },
+    "Paused": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一時停止中"
+          }
+        }
+      }
+    },
+    "Quit Spirited Away": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spirited Away を終了"
+          }
+        }
+      }
+    },
+    "Resume": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再開"
+          }
+        }
+      }
+    },
+    "Spirited Away (paused)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spirited Away（一時停止中）"
+          }
+        }
+      }
+    },
+    "Spirited Away isn't allowed to control Finder.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spirited Away には Finder を制御する許可がありません。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

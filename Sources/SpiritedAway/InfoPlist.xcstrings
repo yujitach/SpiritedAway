@@ -1,0 +1,26 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSAppleEventsUsageDescription": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spirited Away は、使っていない重複ウインドウを閉じるために、Finder の各ウインドウがどのフォルダを表示しているかを Finder に問い合わせます。"
+          }
+        }
+      }
+    },
+    "NSHumanReadableCopyright": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "往年のユーティリティ Spirited Away を再現したアプリケーションです。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

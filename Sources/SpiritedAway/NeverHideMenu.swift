@@ -56,7 +56,8 @@ final class NeverHideMenu: NSObject, NSMenuDelegate {
         let longestName = (rows.map(\.name) + others.map(\.name))
             .map { ($0 as NSString).size(withAttributes: [.font: nameFont]).width }
             .max() ?? 0
-        let sampleStatus = "hides in " + AppDelegate.countdown(settings.timeout).map { $0.isNumber ? "0" : $0 }
+        let zeros = String(AppDelegate.countdown(settings.timeout).map { $0.isNumber ? "0" : $0 })
+        let sampleStatus = String(localized: "hides in \(zeros)")
         let statusWidth = (sampleStatus as NSString).size(withAttributes: [.font: statusFont]).width
         let iconWidth = iconSize + (" " as NSString).size(withAttributes: [.font: nameFont]).width
         tabLocation = ceil(iconWidth + longestName + 28 + statusWidth)
@@ -72,7 +73,7 @@ final class NeverHideMenu: NSObject, NSMenuDelegate {
         }
 
         menu.addItem(.separator())
-        let add = NSMenuItem(title: "Add Application…", action: #selector(addExcludedApp), keyEquivalent: "")
+        let add = NSMenuItem(title: String(localized: "Add Application…"), action: #selector(addExcludedApp), keyEquivalent: "")
         add.target = self
         menu.addItem(add)
         return menu
@@ -89,7 +90,7 @@ final class NeverHideMenu: NSObject, NSMenuDelegate {
     private func refresh() {
         let now = Date()
         for row in rows {
-            let status = hider.secondsUntilHidden(row.app, now: now).map { "hides in \(AppDelegate.countdown($0))" }
+            let status = hider.secondsUntilHidden(row.app, now: now).map { String(localized: "hides in \(AppDelegate.countdown($0))") }
             row.item.attributedTitle = title(name: row.name, icon: row.icon, status: status,
                                              dimmed: row.app.isHidden)
         }
@@ -150,7 +151,7 @@ final class NeverHideMenu: NSObject, NSMenuDelegate {
 
     @objc private func addExcludedApp() {
         let panel = NSOpenPanel()
-        panel.title = "Choose applications that should never be hidden"
+        panel.title = String(localized: "Choose applications that should never be hidden")
         panel.allowedContentTypes = [.application]
         panel.allowsMultipleSelection = true
         panel.directoryURL = URL(fileURLWithPath: "/Applications")
