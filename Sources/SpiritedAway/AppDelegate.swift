@@ -5,10 +5,12 @@ import ServiceManagement
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let settings = Settings.shared
     private let hider = AppHider()
+    private let finderCloser = FinderWindowCloser()
     private var statusItem: NSStatusItem!
     private let ghostImage = GhostIcon.make()
 
     private let presets: [TimeInterval] = [15, 30, 60, 120, 300, 600, 900, 1800, 3600]
+    private let finderPresets: [TimeInterval] = [900, 1800, 3600, 7200, 14400, 28800, 86400]
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -17,6 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         statusItem.menu = menu
         updateIcon()
         hider.start()
+        finderCloser.start()
     }
 
     private func updateIcon() {
@@ -62,6 +65,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let excludeItem = NSMenuItem(title: "Never Hide", action: nil, keyEquivalent: "")
         excludeItem.submenu = buildExclusionMenu()
         menu.addItem(excludeItem)
+
+        // Duplicate Finder Windows ▸
+        let finderItem = NSMenuItem(title: "Duplicate Finder Windows", action: nil, keyEquivalent: "")
+        finderItem.submenu = buildFinderMenu()
+        menu.addItem(finderItem)
 
         menu.addItem(.separator())
         menu.addItem(item("Hide Inactive Apps Now", #selector(hideNow), key: "h"))
@@ -115,6 +123,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         menu.addItem(.separator())
         menu.addItem(item("Add Application…", #selector(addExcludedApp)))
+        return menu
+    }
+
+    private func buildFinderMenu() -> NSMenu {
+        let menu = NSMenu()
+        let toggle = item("Close Unused Duplicates", #selector(toggleFinderCloser))
+        toggle.state = settings.closeDuplicateFinderWindows ? .on : .off
+        menu.addItem(toggle)
+
+        menu.addItem(.separator())
+        menu.addItem(withTitle: "Close After Unused For", action: nil, keyEquivalent: "").isEnabled = false
+        for seconds in finderPresets {
+            let it = item(Self.describe(seconds), #selector(chooseFinderTimeout(_:)))
+            it.representedObject = seconds
+            it.indentationLevel = 1
+            it.state = seconds == settings.duplicateFinderWindowTimeout ? .on : .off
+            menu.addItem(it)
+        }
+
+        menu.addItem(.separator())
+        menu.addItem(item("Close Duplicates Now", #selector(closeFinderDuplicatesNow)))
+
+        if finderCloser.access == .denied {
+            menu.addItem(.separator())
+            menu.addItem(withTitle: "Spirited Away isn't allowed to control Finder.",
+                         action: nil, keyEquivalent: "").isEnabled = false
+            menu.addItem(item("Open Automation Settings…", #selector(openAutomationSettings)))
+        }
         return menu
     }
 
@@ -174,6 +210,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if let id = Bundle(url: url)?.bundleIdentifier {
                 settings.setExcluded(id, true)
             }
+        }
+    }
+
+    @objc private func toggleFinderCloser() {
+        settings.closeDuplicateFinderWindows.toggle()
+        if settings.closeDuplicateFinderWindows { finderCloser.requestAccess() }
+    }
+
+    @objc private func chooseFinderTimeout(_ sender: NSMenuItem) {
+        guard let seconds = sender.representedObject as? TimeInterval else { return }
+        settings.duplicateFinderWindowTimeout = seconds
+    }
+
+    @objc private func closeFinderDuplicatesNow() {
+        if finderCloser.access == .granted {
+            finderCloser.closeDuplicatesNow()
+        } else {
+            finderCloser.requestAccess()
+        }
+    }
+
+    @objc private func openAutomationSettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation") {
+            NSWorkspace.shared.open(url)
         }
     }
 

@@ -11,14 +11,30 @@ final class Settings {
         static let enabled = "enabled"
         static let timeout = "timeout"
         static let excluded = "excludedBundleIDs"
+        static let finderEnabled = "closeDuplicateFinderWindows"
+        static let finderTimeout = "duplicateFinderWindowTimeout"
     }
 
     private init() {
         defaults.register(defaults: [
             Key.enabled: true,
-            Key.timeout: 120.0,
+            Key.timeout: 600.0,
             Key.excluded: [String](),
+            Key.finderEnabled: true,
+            Key.finderTimeout: 3600.0,
         ])
+    }
+
+    /// Whether duplicate Finder windows (same folder) get closed.
+    var closeDuplicateFinderWindows: Bool {
+        get { defaults.bool(forKey: Key.finderEnabled) }
+        set { defaults.set(newValue, forKey: Key.finderEnabled) }
+    }
+
+    /// Seconds a duplicate Finder window may stay unused before it is closed.
+    var duplicateFinderWindowTimeout: TimeInterval {
+        get { max(10, defaults.double(forKey: Key.finderTimeout)) }
+        set { defaults.set(max(10, newValue), forKey: Key.finderTimeout) }
     }
 
     /// Whether automatic hiding is turned on.

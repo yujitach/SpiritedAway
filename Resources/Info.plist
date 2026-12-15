@@ -24,6 +24,8 @@
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>LSUIElement</key>
 	<true/>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Spirited Away asks Finder which folders its windows show, so that it can close unused duplicate windows.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>A re-creation of the classic Spirited Away utility.</string>
 	<key>NSPrincipalClass</key>
