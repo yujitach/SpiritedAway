@@ -22,14 +22,22 @@ around 2009, as a modern Swift app.
 
 ## Building
 
-Requires macOS 13+ and the Swift toolchain (Xcode or the Command Line Tools).
+Requires Xcode 16 or later. The app runs on macOS 13+.
+
+Open `SpiritedAway.xcodeproj` and build the **SpiritedAway** scheme. To get the
+app, use *Product ▸ Archive* (then *Distribute App ▸ Copy App*), or *Product ▸
+Show Build Folder in Finder* after a Release build. Swift files added to
+`Sources/SpiritedAway/` are picked up automatically, because the folder is synced.
+
+You can also build from the command line:
 
 ```bash
-./build.sh            # builds build/Spirited Away.app
+./build.sh            # builds build/Spirited Away.app (Release, universal)
 ./build.sh install    # also copies it to /Applications
 ```
 
-The app is ad-hoc signed and needs no special permissions, because hiding other
+The app is ad-hoc signed ("Sign to Run Locally"). To sign with your own
+Developer ID, pick a team under *Signing & Capabilities*. It needs no special permissions, because hiding other
 apps uses the public `NSRunningApplication.hide()` API.
 
 ## How it works

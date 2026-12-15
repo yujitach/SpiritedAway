@@ -1,23 +1,18 @@
 #!/bin/bash
-# Builds "Spirited Away.app" into ./build.
-#   ./build.sh            build only
-#   ./build.sh install    build and copy to /Applications
+# Command-line build of the Xcode project; the result is the same as
+# Product ▸ Build in Xcode with the Release configuration.
+#   ./build.sh            builds build/Spirited Away.app
+#   ./build.sh install    also copies it to /Applications
 set -euo pipefail
 cd "$(dirname "$0")"
 
+xcodebuild -project SpiritedAway.xcodeproj -scheme SpiritedAway \
+    -configuration Release -destination "generic/platform=macOS" -derivedDataPath build/DerivedData \
+    -quiet build
+
 APP="build/Spirited Away.app"
-
-swift build -c release
-BIN="$(swift build -c release --show-bin-path)/SpiritedAway"
-
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$BIN" "$APP/Contents/MacOS/SpiritedAway"
-cp Resources/Info.plist "$APP/Contents/Info.plist"
-
-# Ad-hoc signature so the app runs locally and can register as a login item.
-codesign --force --sign - --options runtime "$APP"
-
+cp -R "build/DerivedData/Build/Products/Release/Spirited Away.app" "$APP"
 echo "Built $APP"
 
 if [[ "${1:-}" == "install" ]]; then
