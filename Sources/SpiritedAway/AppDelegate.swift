@@ -6,6 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let settings = Settings.shared
     private let hider = AppHider()
     private let finderCloser = FinderWindowCloser()
+    private lazy var neverHide = NeverHideMenu(hider: hider)
     private var statusItem: NSStatusItem!
     private let ghostImage = GhostIcon.make()
 
@@ -63,7 +64,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         // Never Hide ▸
         let excludeItem = NSMenuItem(title: "Never Hide", action: nil, keyEquivalent: "")
-        excludeItem.submenu = buildExclusionMenu()
+        excludeItem.submenu = neverHide.makeMenu()
         menu.addItem(excludeItem)
 
         // Duplicate Finder Windows ▸
@@ -80,50 +81,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(login)
         menu.addItem(item("About Spirited Away", #selector(showAbout)))
         menu.addItem(item("Quit Spirited Away", #selector(quit), key: "q"))
-    }
-
-    private func buildExclusionMenu() -> NSMenu {
-        let menu = NSMenu()
-        let excluded = settings.excludedBundleIDs
-        let running = hider.candidateApps
-            .filter { $0.bundleIdentifier != nil }
-            .sorted { ($0.localizedName ?? "").localizedCaseInsensitiveCompare($1.localizedName ?? "") == .orderedAscending }
-
-        var seen = Set<String>()
-        let now = Date()
-        for app in running {
-            guard let id = app.bundleIdentifier, seen.insert(id).inserted else { continue }
-            var title = app.localizedName ?? id
-            if let remaining = hider.secondsUntilHidden(app, now: now) {
-                title += "  —  hides in \(Self.countdown(remaining))"
-            } else if app.isHidden {
-                title += "  —  hidden"
-            }
-            let it = item(title, #selector(toggleExclusion(_:)))
-            it.representedObject = id
-            it.state = excluded.contains(id) ? .on : .off
-            it.image = Self.icon(app.icon)
-            menu.addItem(it)
-        }
-
-        // Excluded apps that aren't running right now.
-        let notRunning = excluded.subtracting(seen).sorted()
-        if !notRunning.isEmpty {
-            menu.addItem(.separator())
-            for id in notRunning {
-                let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id)
-                let name = url.map { FileManager.default.displayName(atPath: $0.path) } ?? id
-                let it = item(name.replacingOccurrences(of: ".app", with: ""), #selector(toggleExclusion(_:)))
-                it.representedObject = id
-                it.state = .on
-                it.image = url.map { Self.icon(NSWorkspace.shared.icon(forFile: $0.path)) } ?? nil
-                menu.addItem(it)
-            }
-        }
-
-        menu.addItem(.separator())
-        menu.addItem(item("Add Application…", #selector(addExcludedApp)))
-        return menu
     }
 
     private func buildFinderMenu() -> NSMenu {
@@ -190,26 +147,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             settings.timeout = minutes * 60
         } else {
             NSSound.beep()
-        }
-    }
-
-    @objc private func toggleExclusion(_ sender: NSMenuItem) {
-        guard let id = sender.representedObject as? String else { return }
-        settings.setExcluded(id, sender.state != .on)
-    }
-
-    @objc private func addExcludedApp() {
-        let panel = NSOpenPanel()
-        panel.title = "Choose applications that should never be hidden"
-        panel.allowedContentTypes = [.application]
-        panel.allowsMultipleSelection = true
-        panel.directoryURL = URL(fileURLWithPath: "/Applications")
-        NSApp.activate(ignoringOtherApps: true)
-        guard panel.runModal() == .OK else { return }
-        for url in panel.urls {
-            if let id = Bundle(url: url)?.bundleIdentifier {
-                settings.setExcluded(id, true)
-            }
         }
     }
 
@@ -282,11 +219,5 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return s >= 3600
             ? String(format: "%d:%02d:%02d", s / 3600, (s / 60) % 60, s % 60)
             : String(format: "%d:%02d", s / 60, s % 60)
-    }
-
-    static func icon(_ image: NSImage?) -> NSImage? {
-        guard let copy = image?.copy() as? NSImage else { return nil }
-        copy.size = NSSize(width: 16, height: 16)
-        return copy
     }
 }
