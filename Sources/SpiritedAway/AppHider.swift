@@ -2,7 +2,8 @@ import AppKit
 
 /// Watches which app is frontmost and hides apps that have stayed in the
 /// background longer than the configured timeout. An app that is on top on some
-/// display counts as in use, even when it isn't the active one.
+/// display counts as in use, even when it isn't the active one, unless
+/// `Settings.hideEvenWhenFrontmost` is on.
 @MainActor
 final class AppHider: NSObject {
     private let settings = Settings.shared
@@ -11,7 +12,7 @@ final class AppHider: NSObject {
 
     /// When each app (by pid) was last active, or on top on some display.
     private var lastActive: [pid_t: Date] = [:]
-    /// Apps that are on top on some display, as of the last tick.
+    /// Apps spared for being on top on some display, as of the last tick.
     private var topApps: Set<pid_t> = []
     private var timer: Timer?
 
@@ -83,10 +84,11 @@ final class AppHider: NSObject {
         }
         guard settings.enabled else { return }
         let candidates = candidateApps
-        // If the window list is unavailable, the last known answer stands.
-        if let top = TopApps.current(among: Set(candidates.map(\.processIdentifier))) {
+        if settings.hideEvenWhenFrontmost {
+            topApps = []
+        } else if let top = TopApps.current(among: Set(candidates.map(\.processIdentifier))) {
             topApps = top
-        }
+        }  // If the window list is unavailable, the last known answer stands.
         // An app covered by another one gets a full timeout from that moment.
         for pid in topApps { lastActive[pid] = now }
         for app in candidates {

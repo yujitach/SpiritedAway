@@ -152,6 +152,16 @@
         }
       }
     },
+    "Hide Even When Frontmost": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最前面でも隠す"
+          }
+        }
+      }
+    },
     "Hide Inactive Apps Now": {
       "localizations": {
         "ja": {

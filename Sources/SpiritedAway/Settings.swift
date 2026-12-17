@@ -10,6 +10,7 @@ final class Settings {
     private enum Key {
         static let enabled = "enabled"
         static let timeout = "timeout"
+        static let hideFrontmost = "hideEvenWhenFrontmost"
         static let excluded = "excludedBundleIDs"
         static let finderEnabled = "closeDuplicateFinderWindows"
         static let finderTimeout = "duplicateFinderWindowTimeout"
@@ -19,6 +20,7 @@ final class Settings {
         defaults.register(defaults: [
             Key.enabled: true,
             Key.timeout: 600.0,
+            Key.hideFrontmost: false,
             Key.excluded: [String](),
             Key.finderEnabled: true,
             Key.finderTimeout: 3600.0,
@@ -47,6 +49,12 @@ final class Settings {
     var timeout: TimeInterval {
         get { max(5, defaults.double(forKey: Key.timeout)) }
         set { defaults.set(max(5, newValue), forKey: Key.timeout) }
+    }
+
+    /// Whether inactive apps get hidden even when on top on some display.
+    var hideEvenWhenFrontmost: Bool {
+        get { defaults.bool(forKey: Key.hideFrontmost) }
+        set { defaults.set(newValue, forKey: Key.hideFrontmost) }
     }
 
     /// Bundle identifiers of apps that are never hidden.

@@ -63,6 +63,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         timeoutItem.submenu = timeoutMenu
         menu.addItem(timeoutItem)
 
+        let frontmost = item(String(localized: "Hide Even When Frontmost"), #selector(toggleHideFrontmost))
+        frontmost.state = settings.hideEvenWhenFrontmost ? .on : .off
+        menu.addItem(frontmost)
+
         // Never Hide ▸
         let excludeItem = NSMenuItem(title: String(localized: "Never Hide"), action: nil, keyEquivalent: "")
         excludeItem.submenu = neverHide.makeMenu()
@@ -149,6 +153,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         } else {
             NSSound.beep()
         }
+    }
+
+    @objc private func toggleHideFrontmost() {
+        settings.hideEvenWhenFrontmost.toggle()
     }
 
     @objc private func toggleFinderCloser() {
