@@ -11,7 +11,8 @@ around 2009, as a modern Swift app.
 - A ghost in the menu bar. It is dimmed while hiding is paused.
 - **Hide After**: choose how long an app may sit in the background before it is
   hidden. The default is 10 minutes. Presets run from 15 seconds to 1 hour, and
-  you can enter a custom number of minutes.
+  you can enter a custom number of minutes. An app that is on top on one of your
+  displays is kept, even if you are working on another display.
 - **Never Hide**: a list of running apps, each with a live "hides in m:ss"
   countdown. Check an app to exclude it. You can also add apps that aren't
   running.
@@ -20,7 +21,8 @@ around 2009, as a modern Swift app.
   they have been unused longer than a limit, 1 hour by default, adjustable from
   15 minutes to 1 day. *Close Duplicates Now* does it at once. Windows that
   don't show a real folder (Recents, AirDrop, searches) are never touched.
-- **Hide Inactive Apps Now** (⌘H while the menu is open).
+- **Hide Inactive Apps Now** (⌘H while the menu is open). This hides everything
+  but the active app, including apps on top on other displays.
 - **Pause / Resume**.
 - **Launch at Login**, which uses `SMAppService`. The app has to be in
   `/Applications` for this to work.
@@ -64,8 +66,11 @@ entitlement for this.
 
 `AppHider` listens to `NSWorkspace` activate, deactivate and launch
 notifications and records when each app was last frontmost. A one-second timer
-hides every regular app that is not active, not already hidden, not excluded,
-and has been in the background longer than the timeout.
+hides every regular app that is not active, not on top on any display, not
+already hidden, not excluded, and has been in the background longer than the
+timeout. `TopApps` finds the top app on each display from the front-to-back
+window list (`CGWindowListCopyWindowInfo`), which needs no permission as long as
+window titles aren't read. Once an app gets covered, its countdown starts over.
 
 `FinderWindowCloser` asks Finder for its windows every 30 seconds, and whenever
 Finder comes to or leaves the front. A window counts as used when it is the

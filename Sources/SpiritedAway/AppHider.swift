@@ -1,15 +1,18 @@
 import AppKit
 
 /// Watches which app is frontmost and hides apps that have stayed in the
-/// background longer than the configured timeout.
+/// background longer than the configured timeout. An app that is on top on some
+/// display counts as in use, even when it isn't the active one.
 @MainActor
 final class AppHider: NSObject {
     private let settings = Settings.shared
     private let workspace = NSWorkspace.shared
     private let ownPID = ProcessInfo.processInfo.processIdentifier
 
-    /// When each app (by pid) was last frontmost.
+    /// When each app (by pid) was last active, or on top on some display.
     private var lastActive: [pid_t: Date] = [:]
+    /// Apps that are on top on some display, as of the last tick.
+    private var topApps: Set<pid_t> = []
     private var timer: Timer?
 
     override init() {
@@ -67,6 +70,7 @@ final class AppHider: NSObject {
     /// Seconds until `app` gets hidden, or nil if it will not be hidden.
     func secondsUntilHidden(_ app: NSRunningApplication, now: Date = Date()) -> TimeInterval? {
         guard settings.enabled, !app.isActive, !app.isHidden,
+              !topApps.contains(app.processIdentifier),
               !settings.isExcluded(app.bundleIdentifier) else { return nil }
         let since = lastActive[app.processIdentifier] ?? now
         return max(0, settings.timeout - now.timeIntervalSince(since))
@@ -78,14 +82,22 @@ final class AppHider: NSObject {
             lastActive[front.processIdentifier] = now
         }
         guard settings.enabled else { return }
-        for app in candidateApps {
+        let candidates = candidateApps
+        // If the window list is unavailable, the last known answer stands.
+        if let top = TopApps.current(among: Set(candidates.map(\.processIdentifier))) {
+            topApps = top
+        }
+        // An app covered by another one gets a full timeout from that moment.
+        for pid in topApps { lastActive[pid] = now }
+        for app in candidates {
             if let remaining = secondsUntilHidden(app, now: now), remaining <= 0 {
                 app.hide()
             }
         }
     }
 
-    /// Hide every background app right away (respecting the exclusion list).
+    /// Hide every background app right away (respecting the exclusion list),
+    /// including those on top on another display.
     func hideAllInactiveNow() {
         for app in candidateApps where !app.isActive && !app.isHidden
             && !settings.isExcluded(app.bundleIdentifier) {
